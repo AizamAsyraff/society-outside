@@ -44,6 +44,8 @@ end
 
 -- LuaGuard delivery grant requirement removed in Society edition
 -- LuaGuard live-registration transport removed in Society edition
+print("[Society] core: booting")
+
 if game.GameId ~= 10772655994 then
     warn("[Society] This version is for Outside.")
 
@@ -238,6 +240,7 @@ local function restoreMods()
     end
     table.clear(Hub.Modified)
 end
+print("[Society] core: waiting for game modules")
 local sharedFolder=assert(RS:WaitForChild("Shared",15),"Outside modules unavailable")
 local CoreWeapons=require(assert(sharedFolder:WaitForChild("CoreWeapons",15),"Weapon module unavailable"))
 local Clans=require(assert(sharedFolder:WaitForChild("Clans",15),"Clan module unavailable"))
@@ -876,6 +879,7 @@ end, nil
     RestoreMods = RestoreMods2
 
     local PlayerGui, _, ApplyWeapon = v74.PlayerGui, v74.Overlay, v74.ApplyWeapon
+        print("[Society] core: loading UI")
     local ok, result = pcall(function() -- (??) | line: 966
         local okInjected, injected = pcall(function()
             local env = _G
@@ -926,6 +930,8 @@ end, nil
             autoLoad = false
         }
     })
+
+        print("[Society] core: window created")
 
     t9.Window = v80
 
@@ -9818,18 +9824,36 @@ task.spawn(function()
         setOnyxSource(ONYX_SOURCE)
     end
 
-    local ok, err = pcall(chunk)
+    print("[Society] loader: injecting core")
+
+    -- Do not wait for the core to return. The hub runs its menu and event
+    -- loops on this thread, so waiting on it leaves the splash frozen.
+    task.spawn(chunk)
+
+    -- Wait until the hub marks itself ready, but never hold the splash
+    -- hostage if the game modules are slow to load.
+    local deadline = os.clock() + 4
+    while os.clock() < deadline do
+        local hub = ENV.__NoicOutside
+        if type(hub) == "table" and hub.Ready then
+            break
+        end
+        task.wait(0.1)
+    end
 
     if ONYX_SOURCE ~= "" then
-        setOnyxSource(nil)
+        task.delay(30, function()
+            setOnyxSource(nil)
+        end)
     end
 
-    if not ok then
-        fail("runtime error", err)
-        return
+    local hub = ENV.__NoicOutside
+    if type(hub) == "table" and hub.Ready then
+        setStatus("ready - right shift for menu", 1)
+    else
+        setStatus("injected - check console if no menu", 1)
     end
 
-    setStatus("ready - right shift for menu", 1)
-    task.wait(0.65)
+    task.wait(0.5)
     splash:Destroy()
 end)
