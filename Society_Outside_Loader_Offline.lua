@@ -917,9 +917,101 @@ end, nil
         return
     end
 
+    local function applyGlass(window)
+        local gui = window._gui
+        if not gui then
+            return
+        end
+
+        window:SetAccent(Color3.fromRGB(168, 85, 247))
+
+        for inst, entry in pairs(window._themed) do
+            local token = entry.BackgroundColor3
+            if type(token) == "string" and inst.BackgroundTransparency < 0.9 then
+                if token == "Background" then
+                    inst.BackgroundTransparency = 0.22
+                elseif token == "Header" then
+                    inst.BackgroundTransparency = 0.26
+                elseif token == "Panel" then
+                    inst.BackgroundTransparency = 0.28
+                elseif token == "Element" then
+                    inst.BackgroundTransparency = 0.16
+                elseif token == "ElementHover" then
+                    inst.BackgroundTransparency = 0.1
+                end
+            end
+        end
+
+        local main = window._main
+        if main then
+            local stroke = Instance.new("UIStroke")
+            stroke.Color = Color3.fromRGB(255, 255, 255)
+            stroke.Transparency = 0.82
+            stroke.Thickness = 1
+            stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            stroke.Parent = main
+        end
+
+        local body = window._body
+        if body then
+            local sheen = Instance.new("Frame")
+            sheen.Name = "GlassSheen"
+            sheen.Size = UDim2.fromScale(1, 1)
+            sheen.BackgroundColor3 = Color3.fromRGB(120, 80, 255)
+            sheen.BackgroundTransparency = 0.93
+            sheen.BorderSizePixel = 0
+            sheen.ZIndex = 0
+            sheen.Parent = body
+        end
+
+        local backdrop = Instance.new("Frame")
+        backdrop.Name = "GlassBackdrop"
+        backdrop.Size = UDim2.fromScale(1, 1)
+        backdrop.BackgroundColor3 = Color3.fromRGB(8, 6, 15)
+        backdrop.BackgroundTransparency = 0.45
+        backdrop.BorderSizePixel = 0
+        backdrop.ZIndex = 0
+        backdrop.Active = false
+        backdrop.Parent = gui
+
+        local Lighting = game:GetService("Lighting")
+        local blur = Lighting:FindFirstChild("SocietyGlassBlur")
+        if not blur then
+            blur = Instance.new("BlurEffect")
+            blur.Name = "SocietyGlassBlur"
+            blur.Size = 12
+            blur.Parent = Lighting
+        end
+
+        task.spawn(function()
+            while gui.Parent do
+                local on = window.visible == true and window.minimised ~= true
+                blur.Enabled = on
+                backdrop.Visible = on
+                task.wait(0.1)
+            end
+            blur.Enabled = false
+        end)
+    end
+
     local v80 = v77():CreateWindow({
         name = "Society",
         subtitle = "Outside",
+        theme = {
+            Accent = Color3.fromRGB(168, 85, 247),
+            Rainbow = false,
+            Font = Enum.Font.GothamMedium,
+            Background = Color3.fromRGB(11, 9, 20),
+            Header = Color3.fromRGB(15, 12, 26),
+            Panel = Color3.fromRGB(19, 15, 32),
+            Element = Color3.fromRGB(28, 22, 44),
+            ElementHover = Color3.fromRGB(40, 31, 62),
+            Border = Color3.fromRGB(48, 38, 72),
+            BorderLight = Color3.fromRGB(70, 55, 104),
+            Text = Color3.fromRGB(238, 234, 250),
+            TextDim = Color3.fromRGB(160, 152, 182),
+            Placeholder = Color3.fromRGB(112, 104, 134),
+        },
         sidebarLayout = true,
         discord = "https://discord.gg/UBeRG8Qp2f",
         size = Vector2.new(800, 570),
@@ -944,7 +1036,7 @@ end, nil
     v80._gui.Parent = PlayerGui
     v80._gui.ResetOnSpawn = false
     v80._gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    v80:SetAccent(Color3.fromRGB(150, 140, 255))
+    applyGlass(v80)
 
     local function v81(p12, p13, p14) -- line: 981
         if p12.Discord then
@@ -9658,14 +9750,14 @@ cardCorner.CornerRadius = UDim.new(0, 16)
 cardCorner.Parent = card
 
 local cardStroke = Instance.new("UIStroke")
-cardStroke.Color = Color3.fromRGB(52, 58, 74)
+cardStroke.Color = Color3.fromRGB(70, 55, 104)
 cardStroke.Thickness = 1
 cardStroke.Transparency = 0.25
 cardStroke.Parent = card
 
 local accent = Instance.new("Frame")
 accent.Size = UDim2.new(1, 0, 0, 3)
-accent.BackgroundColor3 = Color3.fromRGB(120, 255, 180)
+accent.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
 accent.BorderSizePixel = 0
 accent.Parent = card
 
@@ -9686,7 +9778,7 @@ subtitle.Position = UDim2.fromOffset(32, 78)
 subtitle.Size = UDim2.new(1, -60, 0, 20)
 subtitle.Font = Enum.Font.GothamBold
 subtitle.Text = "OUTSIDE  //  KEYLESS LOADER"
-subtitle.TextColor3 = Color3.fromRGB(120, 255, 180)
+subtitle.TextColor3 = Color3.fromRGB(196, 155, 255)
 subtitle.TextSize = 12
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.Parent = card
@@ -9727,7 +9819,7 @@ barTrackCorner.Parent = barTrack
 
 local barFill = Instance.new("Frame")
 barFill.Size = UDim2.fromScale(0, 1)
-barFill.BackgroundColor3 = Color3.fromRGB(120, 255, 180)
+barFill.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
 barFill.BorderSizePixel = 0
 barFill.Parent = barTrack
 
